@@ -19,12 +19,22 @@ class TG4PrimaryParticle : public TObject {
     friend class EDepSim::PersistencyManager;
 public:
     TG4PrimaryParticle(void)
-        : TrackId(-1), PDGCode(0), Momentum(0,0,0,0) {}
+        : TrackId(-1), PDGCode(0), Momentum(0,0,0,0), TrajId(-1) {}
     virtual ~TG4PrimaryParticle();
 
-    /// The Track Id of the matching trajectory.  Particles that are not
-    /// tracked will have negative track id values.
+    /// The index of the particle on the initial G4 particle stack. Particles
+    /// that were not added to the stack will have a negative value.  This
+    /// will correspond to the order that the primary particle was added to
+    /// the G4 stack and can be used to associate the primary particle
+    /// information with the input kinematics information.
     int GetTrackId() const {return TrackId;}
+
+    /// The index of the trajectory for this particle in the trajectory
+    /// summary. If the particle does not have an associated trajectory, the
+    /// value will be negative. This can be used to associate the primary
+    /// particle to the trajectories that deposited energy in the detector, or
+    /// which were otherwise saved by EDepSim.
+    int GetTrajectoryId() const {return TrajId;}
 
     /// The name of the particle.
     const char* GetName() const {return Name.c_str();}
@@ -44,8 +54,8 @@ public:
 private:
 #endif
 
-    /// The Track Id of the matching trajectory.  Particles that are not
-    /// tracked will have negative track id values.
+    /// The index of the particle in the initial G4 particle stack.
+    /// Particles that are not tracked will have negative values.
     Int_t TrackId;
 
     /// The name of the particle.
@@ -57,7 +67,15 @@ private:
     /// The initial momentum of the particle
     TLorentzVector Momentum;
 
-    ClassDef(TG4PrimaryParticle,1);
+    /// The index of the trajectory associated with this particle in the
+    /// EDepSim trajectory stack.  Particles that don't have associated
+    /// trajectory information will have a negative value. The information can
+    /// be missing because the particle didn't leave any visible energy, or
+    /// was rejected by the trajectory selection algorithm (for some other
+    /// reason).
+    Int_t TrajId;
+
+    ClassDef(TG4PrimaryParticle,2);
 };
 
 /// A class to save a G4 primary vertex into a root output file without linking
@@ -114,7 +132,7 @@ public:
 // The public fields are deprecated but still supported by default in the
 // current version.
 #define EDEPSIM_USE_PUBLIC_FIELDS
-    
+
 #if defined(EDEPSIM_USE_PUBLIC_FIELDS)&&!defined(EDEPSIM_FORCE_PRIVATE_FIELDS)&&!defined(__CINT__)
 public:
 #ifdef EDEPSIM_WARN_PUBLIC_FIELDS
@@ -123,7 +141,7 @@ public:
 #else
 private:
 #endif
-    
+
     /// The initial position of the particle.
     TLorentzVector Position;
 
