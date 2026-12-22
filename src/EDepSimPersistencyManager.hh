@@ -250,11 +250,12 @@ protected:
 private:
     // Fill the vertex container.  This allows informational vertices to be
     // filled.
-    void SummarizePrimaries(std::vector<TG4PrimaryVertex>& primaries,
+    void SummarizePrimaries(TG4PrimaryVertexContainer& primaries,
                             const G4PrimaryVertex* event);
 
     /// Fill the trajectory container.
-    void SummarizeTrajectories(std::vector<TG4Trajectory>& trajectories,
+    void SummarizeTrajectories(TG4TrajectoryContainer& trajectories,
+                               TG4PrimaryVertexContainer& primaries,
                                const G4Event* event);
 
     /// Mark the G4 Trajectories that should be saved.
@@ -314,14 +315,15 @@ private:
                                 G4String currentVolume,
                                 G4String prevVolume);
 
-    /// The mapping between the internal G4 TrackID number and the external
-    /// TrackId number.  The G4 TrackID value is based on the order that the
-    /// particle is placed onto the stack, not all TrackID value exist and the
-    /// ordering in the vector is not monotonic.  The external TrackId is the
-    /// same as the location of the trajectory in the output array and can be
-    /// used as an index so parent trajectories are "easy" to find.  This is
-    /// filled in SummarizeTrajectories, and used to remap TrackId in other
-    /// methods.
+    /// The mapping between the G4 TrackID number (first element of the pair)
+    /// and the index of the trajectory in the EDepSim summarized trajectories
+    /// (second element of the pair).  The G4 TrackID value is based on the
+    /// order that the particle is placed onto the particle stack, not all
+    /// TrackID value exist and the ordering in the vector is not monotonic.
+    /// The external TrackId is the same as the location of the trajectory in
+    /// the output array and can be used as an index so parent trajectories
+    /// are "easy" to find.  This is filled in SummarizeTrajectories, and used
+    /// to remap TrackId in other methods.
     typedef std::map<int,int> TrackIdMap;
     TrackIdMap fTrackIdMap;
 

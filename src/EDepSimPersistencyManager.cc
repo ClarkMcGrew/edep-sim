@@ -188,7 +188,9 @@ void EDepSim::PersistencyManager::UpdateSummaries(const G4Event* event) {
     SummarizePrimaries(fEventSummary.Primaries,event->GetPrimaryVertex());
     EDepSimLog("   Primaries " << fEventSummary.Primaries.size());
 
-    SummarizeTrajectories(fEventSummary.Trajectories,event);
+    SummarizeTrajectories(fEventSummary.Trajectories,
+                          fEventSummary.Primaries,
+                          event);
     EDepSimLog("   Trajectories " << fEventSummary.Trajectories.size());
 
     SummarizePhotonDetectors(fEventSummary.PhotonDetectors, event);
@@ -201,7 +203,7 @@ void EDepSim::PersistencyManager::UpdateSummaries(const G4Event* event) {
 }
 
 void EDepSim::PersistencyManager::SummarizePrimaries(
-    std::vector<TG4PrimaryVertex>& dest,
+    TG4PrimaryVertexContainer& dest,
     const G4PrimaryVertex* src) {
     dest.clear();
 
@@ -268,6 +270,7 @@ void EDepSim::PersistencyManager::SummarizePrimaries(
 
 void EDepSim::PersistencyManager::SummarizeTrajectories(
     TG4TrajectoryContainer& dest,
+    TG4PrimaryVertexContainer& primDest,
     const G4Event* event) {
     dest.clear();
 
@@ -365,7 +368,7 @@ void EDepSim::PersistencyManager::SummarizeTrajectories(
     // Make double sure that TrackID zero maps to the non-existent -1.
     fTrackIdMap[0] = -1;
 
-    /// Rewrite the track ids so that they are consecutive.
+    // Rewrite the track ids so that they are consecutive.
     for (TG4TrajectoryContainer::iterator
              t = dest.begin();
          t != dest.end(); ++t) {
@@ -375,6 +378,19 @@ void EDepSim::PersistencyManager::SummarizeTrajectories(
         id = fTrackIdMap.find(t->ParentId);
         if (id == fTrackIdMap.end()) EDepSimThrow("Bad track id");
         t->ParentId = id->second;
+    }
+
+    // Refill the primary particle trajectory ids.  If the Track Id isn't in
+    // the fTrackId map the primary particle does not have a saved trajectory.
+    for (TG4PrimaryVertex& vtx : primDest) {
+        for (TG4PrimaryParticle& part : vtx.Particles) {
+            // GetTrackId() returns the index of the particle in the stack,
+            // but TrackIdMap uses the internal track number (which counts
+            // from one).
+            TrackIdMap::iterator id  = fTrackIdMap.find(part.GetTrackId()+1);
+            if (id == fTrackIdMap.end()) part.TrajId = -1;
+            else part.TrajId = id->second;
+        }
     }
 
 }

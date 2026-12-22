@@ -12,11 +12,12 @@ ROOT.gSystem.Load("libedepsim_io.so")
 
 # Print the fields in a TG4PrimaryParticle object
 def printPrimaryParticle(depth, primaryParticle):
-    print(depth,"Class: ", primaryParticle.ClassName())
-    print(depth,"Track Id:", primaryParticle.GetTrackId())
-    print(depth,"Name:", primaryParticle.GetName())
-    print(depth,"PDG Code:",primaryParticle.GetPDGCode())
-    print(depth,"Momentum:",primaryParticle.GetMomentum().X(),
+    print(depth,"Class:        ", primaryParticle.ClassName())
+    print(depth,"Track Id:     ", primaryParticle.GetTrackId())
+    print(depth,"Trajectory Id:", primaryParticle.GetTrajectoryId())
+    print(depth,"Name:         ", primaryParticle.GetName())
+    print(depth,"PDG Code:     ",primaryParticle.GetPDGCode())
+    print(depth,"Momentum:     ",primaryParticle.GetMomentum().X(),
           primaryParticle.GetMomentum().Y(),
           primaryParticle.GetMomentum().Z(),
           primaryParticle.GetMomentum().E(),
