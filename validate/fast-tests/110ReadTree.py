@@ -12,11 +12,12 @@ ROOT.gSystem.Load("libedepsim_io.so")
 
 # Print the fields in a TG4PrimaryParticle object
 def printPrimaryParticle(depth, primaryParticle):
-    print(depth,"Class: ", primaryParticle.ClassName())
-    print(depth,"Track Id:", primaryParticle.GetTrackId())
-    print(depth,"Name:", primaryParticle.GetName())
-    print(depth,"PDG Code:",primaryParticle.GetPDGCode())
-    print(depth,"Momentum:",primaryParticle.GetMomentum().X(),
+    print(depth,"Class:        ", primaryParticle.ClassName())
+    print(depth,"Track Id:     ", primaryParticle.GetTrackId())
+    print(depth,"Trajectory Id:", primaryParticle.GetTrajectoryId())
+    print(depth,"Name:         ", primaryParticle.GetName())
+    print(depth,"PDG Code:     ",primaryParticle.GetPDGCode())
+    print(depth,"Momentum:     ",primaryParticle.GetMomentum().X(),
           primaryParticle.GetMomentum().Y(),
           primaryParticle.GetMomentum().Z(),
           primaryParticle.GetMomentum().E(),
@@ -72,6 +73,18 @@ def printTrajectory(depth, trajectory):
     for trajectoryPoint in trajectory.Points:
         printTrajectoryPoint(depth,trajectoryPoint)
 
+# Apply basic checks to the trajectory container.        
+def checkTrajectories(trajectories):
+    nTraj = len(trajectories)
+    for index in range(nTraj):
+        traj = trajectories[index]
+        if traj is None:
+            print("ERROR: Trajectory does not exist for index", index)
+            sys.exit(1)
+        if traj.GetTrackId() != index:
+            print("ERROR: Trajectory index does not match track id")
+            sys.exit(1)
+            
 # Print the fields in a TG4HitSegment object
 def printHitSegment(depth, hitSegment):
     print(depth,"Class: ", hitSegment.ClassName())
@@ -129,6 +142,7 @@ def main(argv=None):
         print("Number of segment containers:", event.SegmentDetectors.size())
         for containerName, hitSegments in event.SegmentDetectors:
             printSegmentContainer("HH", containerName, hitSegments)
+        checkTrajectories(event.Trajectories)
     
 if __name__ == "__main__":
     sys.exit(main())

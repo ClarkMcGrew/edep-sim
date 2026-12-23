@@ -75,7 +75,7 @@ cat > ${MACRO} <<EOF
 
 #########################################
 # Create the second particle source.
-#########################################
+#########################################
 /gps/source/add 2
 /gps/particle proton
 /gps/energy 200 MeV
