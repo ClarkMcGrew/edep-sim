@@ -319,11 +319,12 @@ private:
     /// and the index of the trajectory in the EDepSim summarized trajectories
     /// (second element of the pair).  The G4 TrackID value is based on the
     /// order that the particle is placed onto the particle stack, not all
-    /// TrackID value exist and the ordering in the vector is not monotonic.
-    /// The external TrackId is the same as the location of the trajectory in
-    /// the output array and can be used as an index so parent trajectories
-    /// are "easy" to find.  This is filled in SummarizeTrajectories, and used
-    /// to remap TrackId in other methods.
+    /// TrackID values exist, and the ordering of the trajectories is not
+    /// guarranteed to be monotonic.  The second element is the index of the
+    /// trajectory in the EDepSim trajectory summary array (i.e. the value of
+    /// `fTrackIdMap[g4TrackId]`) gives the index into the summary
+    /// array). This is filled in SummarizeTrajectories, and used to remap
+    /// TrackId in other methods.
     typedef std::map<int,int> TrackIdMap;
     TrackIdMap fTrackIdMap;
 
